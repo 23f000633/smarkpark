@@ -1,0 +1,89 @@
+{% extends "user_layout.html" %}
+
+{% block content %}
+<div class="container my-4">
+  <h2 class="mb-3">Your Profile</h2>
+
+  <!-- Basic user info -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <strong>Account Details</strong>
+    </div>
+    <div class="card-body">
+      <p><strong>Username:</strong> {{ user.username }}</p>
+      <p><strong>Email:</strong> {{ user.email }}</p>
+      <p><strong>Role:</strong>
+        {% if user.role == 0 %}
+          Admin
+        {% else %}
+          User
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <!-- Reservation stats -->
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card text-center">
+        <div class="card-body">
+          <h5>Total Reservations</h5>
+          <p class="display-6 mb-0">{{ total_reservations }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 mt-3 mt-md-0">
+      <div class="card text-center">
+        <div class="card-body">
+          <h5>Active Reservations</h5>
+          <p class="display-6 mb-0">{{ active_reservations }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent reservations -->
+  <div class="card">
+    <div class="card-header">
+      <strong>Recent Reservations</strong>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-striped mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Lot</th>
+              <th>Spot</th>
+              <th>Vehicle</th>
+              <th>From</th>
+              <th>To</th>
+              <th>Total Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in recent_reservations %}
+              <tr>
+                <td>
+                  {{ r.spot.lot.prime_location }}<br>
+                  <small class="text-muted">{{ r.spot.lot.address }}</small>
+                </td>
+                <td>{{ r.spot.parking_spot_id }}</td>
+                <td>{{ r.vehicle_number }}</td>
+                <td>{{ r.Parking_date }}</td>
+                <td>{{ r.leaving_date }}</td>
+                <td>{{ r.total_cost }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="6" class="text-center py-3">
+                  No reservations yet.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

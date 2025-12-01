@@ -1,0 +1,85 @@
+{% extends "user_layout.html" %}
+{% block content %}
+
+ <div class="d-flex container bg-info text-white p-2  mt-3">
+    <div class="container">
+      <h3>Welcome {{c_user.username}} !</h3>
+      <p>Overviewing of Parking management system.</p>
+    </div>
+  </div>
+
+ <!-- Recent parking section -->
+  <div class="container  bg-primary text-white p-2 mt-4">
+    <h4>Recent Parking History</h4>
+  </div>
+  <div class="container bg-light">
+    <table class="table  table-hover">
+      <thead>
+        <tr>
+          <th scope="col">lot Id</th>
+          <th scope="col">location</th>
+          <th scope="col">Vehical No</th>
+          <th scope="col">Phone No</th>
+          <th scope="col">Total parking Charges(per hour)</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in recent_history %}
+        <tr>
+          <td>{{r.spot.lot_id}}</td>
+          <td>{{r.spot.lot.prime_location}}</td>
+          <td>{{r.vehicle_number}}</td>
+          <td>{{r.phone_number}}</td>
+          <td>{{r.total_cost}}</td>
+          <td><div class="d-flex gap-1">
+            <a class="btn btn-sm btn-warning rounded-pill" href="/user_dashboard/view_spot/{{r.spot_id}}" role="button">view</a>
+            <a class="btn btn-sm btn-danger rounded-pill" href="/user_dashboard/release_spot/{{r.spot_id}}" role="button"> release</a>
+          </div></td>
+        </tr>
+        {% endfor %}
+        
+      
+      </tbody>
+    </table>
+  </div>
+  
+ 
+  <!-- parking lots Available neary you  -->
+  <div class="container  bg-success text-white p-2 mt-4">
+    <h4>Parking lots Available Near you </h4>
+  </div>
+  <div class="container bg-light">
+    <table class="table  table-hover">
+      <thead>
+        <tr>
+          <th scope="col">Address</th>
+          <th scope="col">location</th>
+          <th scope="col">Price</th>
+          <th scope="col">total spots</th>
+          <th scope="col">Available</th>
+          <th scope="col">Aaction</th>
+        </tr>
+      </thead>
+      <tbody>
+         {% for lot in parking_lots %}
+
+         {% set available_spots = lot.spots
+          |selectattr('is_occupied', 'equalto', False)
+          |list
+          |length
+        %}
+        <tr>
+            <th>{{lot.address}}</th>
+          <th>{{lot.prime_location}}</th>
+          <td>{{lot.price}}</td>
+          <td>{{lot.no_of_spots}}</td>
+          <td>{{available_spots}}</td>
+          
+          <td><a class="btn btn-sm btn-outline-primary rounded-pill" href="/user_dashboard/book-spot/{{lot.parking_lot_id}}" role="button"> Book now</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

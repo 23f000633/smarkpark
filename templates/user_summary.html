@@ -1,0 +1,83 @@
+{% extends "user_layout.html" %}
+
+{% block content %}
+<div class="container my-4 mw-5">
+  <h2>User Summary Dashboard</h2>
+  <h4>Welcome, {{ user.username }} 👋</h4>
+
+  <!-- ===== SUMMARY CARDS ===== -->
+  <div class="row text-center mb-4">
+    <div class="col-md-4">
+      <div class="card p-3">
+        <h5>Total Reservations</h5>
+        <p class="display-6">{{ total_reservations }}</p>
+      </div>
+    </div>
+
+    <div class="col-md-4 mt-3 mt-md-0">
+      <div class="card p-3">
+        <h5>Active Parkings</h5>
+        <p class="display-6">{{ active_reservations }}</p>
+      </div>
+    </div>
+
+    <div class="col-md-4 mt-3 mt-md-0">
+      <div class="card p-3">
+        <h5>Total Spots in System</h5>
+        <p class="display-6">{{ total_spots }}</p>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===== GRAPHS ===== -->
+  <div class="d-flex gap-4">
+
+      <!-- 1. Monthly Reservation Trend -->
+      <div class="card mb-4 p-3" style="max-width:400px; max-height:400px;">
+         <h5>Reservations Per Month (Trend)</h5>
+         <canvas id="monthlyChart" ></canvas>
+      </div>
+    
+      <!-- 2. Free vs Occupied Spots -->
+      <div class="card mb-4 p-3" style="max-width:400px; height:400px;">
+         <h5>Parking Spot Status (Occupied vs Free)</h5>
+         <canvas id="spotStatusChart" ></canvas>
+      </div>
+  </div>
+
+</div>
+
+
+<!-- ===== Chart.js Scripts ===== -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  // 1️⃣ Monthly Reservation Graph
+  const ctx1 = document.getElementById('monthlyChart');
+  new Chart(ctx1, {
+    type: 'line',
+    data: {
+      labels: {{ months | tojson }},
+      datasets: [{
+        label: 'Reservations',
+        data: {{ counts | tojson }},
+        fill: false
+      }]
+    }
+  });
+
+  // 2️⃣ Free vs Occupied Spots Graph
+  const ctx2 = document.getElementById('spotStatusChart');
+  new Chart(ctx2, {
+    type: 'pie',
+    data: {
+      labels: ['Occupied Spots', 'Free Spots'],
+      datasets: [{
+        data: [{{ occupied_spots }}, {{ free_spots }}]
+      }]
+    }
+  });
+</script>
+
+{% endblock %}

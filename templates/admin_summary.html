@@ -1,0 +1,109 @@
+{% extends "admin-layout.html" %}
+{% block content %}
+
+<div class="container my-4 text-center">
+  <h2 class="mb-4">🚗 Parking System - Admin Summary</h2>
+
+  <!-- GRAPH SECTION -->
+  <div class="chart-container">
+
+    <!-- 1. Reservations trend -->
+    <div class="chart-box">
+      <h5>Monthly Reservations Trend (All Users)</h5>
+      <canvas id="monthlyChart"></canvas>
+    </div>
+
+    <!-- 2. Occupied vs Free -->
+    <div class="chart-box">
+      <h5>Spot Status (Occupied vs Free)</h5>
+      <canvas id="spotStatusChart"></canvas>
+    </div>
+
+    <!-- 3. Reservations by Location -->
+    <div class="chart-box">
+      <h5>Top Parking Locations (Most Parked)</h5>
+      <canvas id="locationChart"></canvas>
+    </div>
+
+    <!-- 4. Lot Capacity -->
+    <div class="chart-box">
+      <h5>Parking Lot Capacity (Total vs Available)</h5>
+      <canvas id="lotCapacityChart"></canvas>
+    </div>
+
+  </div>
+
+  <!-- Make charts smaller using CSS -->
+  <style>
+    .chart-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+      gap: 20px;
+      justify-items: center;
+    }
+    .chart-box canvas {
+      max-width: 280px;
+      max-height: 300px;
+    }
+  </style>
+
+</div>
+
+<!-- Chart.js Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+
+  // 1. Line Chart - Monthly Trend
+  new Chart(document.getElementById("monthlyChart"), {
+    type: "line",
+    data: {
+      labels: {{ months | tojson }},
+      datasets: [{
+        label: "Monthly Reservations",
+        data: {{ counts | tojson }},
+        fill: false
+      }]
+    },
+    options: { responsive: false, maintainAspectRatio: false }
+  });
+
+  // 2. Pie Chart - Spot Status
+  new Chart(document.getElementById("spotStatusChart"), {
+    type: "pie",
+    data: {
+      labels: ["Occupied", "Free"],
+      datasets: [{
+        data: [{{ occupied_spots }}, {{ free_spots }}]
+      }]
+    },
+    options: { responsive: false }
+  });
+
+  // 3. Bar Chart - Top Locations
+  new Chart(document.getElementById("locationChart"), {
+    type: "bar",
+    data: {
+      labels: {{ lot_locations | tojson }},
+      datasets: [{
+        data: {{ lot_counts | tojson }}
+      }]
+    },
+    options: { responsive: false }
+  });
+
+  // 4. Mixed Chart - Lot Capacity
+  new Chart(document.getElementById("lotCapacityChart"), {
+    type: "bar",
+    data: {
+      labels: {{ lot_names | tojson }},
+      datasets: [
+        { label: "Total Spots", data: {{ lot_total | tojson }} },
+        { label: "Available Spots", data: {{ lot_free | tojson }} }
+      ]
+    },
+    options: { responsive: false }
+  });
+
+</script>
+
+{% endblock %}

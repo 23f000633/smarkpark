@@ -1,0 +1,36 @@
+{% extends "admin-layout.html" %}
+
+{% block content %}
+<div class="container my-4">
+  <h2 class="mb-3">Parking Lot: {{ lot.prime_location }}</h2>
+
+  <table class="table table-bordered mb-4">
+    
+    <tr><th>Parking Lot Id </th><td>{{ lot.parking_lot_id }}</td></tr>
+    <tr><th>Address</th><td>{{ lot.address }}</td></tr>
+    <tr><th>Pincode</th><td>{{ lot.area_pincode }}</td></tr>
+    <tr><th>Price</th><td>{{ lot.price }}</td></tr>
+    <tr><th>Total Spots</th><td>{{ lot.no_of_spots }}</td></tr>
+  </table>
+
+  <h4 class="mb-3">Spots</h4>
+
+  <div class="d-flex flex-wrap gap-2">
+    {% for s in spots %}
+      <a
+        href="#"
+        class="btn btn-sm {% if s.is_occupied %}btn-danger{% else %}btn-success{% endif %}"
+      >
+        A{{ loop.index }}
+        {% if s.is_occupied %}
+          (Occupied)
+        {% else %}
+          (Free)
+        {% endif %}
+      </a>
+    {% else %}
+      <p class="text-muted">No spots found for this lot.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
